@@ -1,0 +1,54 @@
+{
+  "_comment": [
+    "Copy this file to ~/.continue/config.json",
+    "Replace YOUR_OPENAI_KEY with your actual OpenAI API key.",
+    "The 'Internal CodeLlama' model requires the serving server to be running:",
+    "  uvicorn serving.server:app --host 0.0.0.0 --port 8080"
+  ],
+  "models": [
+    {
+      "title": "GPT-4 (General Chat)",
+      "provider": "openai",
+      "model": "gpt-4",
+      "apiKey": "YOUR_OPENAI_KEY"
+    },
+    {
+      "title": "Internal CodeLlama (Company Codebase)",
+      "provider": "openai",
+      "model": "codellama-internal",
+      "apiBase": "http://localhost:8080/v1",
+      "apiKey": "not-needed"
+    }
+  ],
+  "tabAutocompleteModel": {
+    "title": "Internal CodeLlama Autocomplete",
+    "provider": "openai",
+    "model": "codellama-internal",
+    "apiBase": "http://localhost:8080/v1",
+    "apiKey": "not-needed"
+  },
+  "tabAutocompleteOptions": {
+    "useCopyBuffer": false,
+    "maxPromptTokens": 1024,
+    "prefixPercentage": 0.85
+  },
+  "customCommands": [
+    {
+      "name": "explain",
+      "prompt": "Explain the following code using our internal patterns and conventions:\n\n{{{ input }}}",
+      "description": "Explain selected code"
+    },
+    {
+      "name": "docstring",
+      "prompt": "Write a docstring for the following function using the Google docstring style we use internally:\n\n{{{ input }}}",
+      "description": "Generate docstring"
+    }
+  ],
+  "contextProviders": [
+    { "name": "code" },
+    { "name": "docs" },
+    { "name": "diff" },
+    { "name": "terminal" },
+    { "name": "open" }
+  ]
+}

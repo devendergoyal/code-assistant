@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  model-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./training/output/final_adapter:/app/adapter:ro
+    environment:
+      - ADAPTER_PATH=/app/adapter
+      - MODEL_NAME=codellama-internal
+      - MAX_NEW_TOKENS=512
+      - TEMPERATURE=0.2
+      - BASE_MODEL_ID=codellama/CodeLlama-7b-Instruct-hf
+      - LOG_LEVEL=info
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; r=requests.get('http://localhost:8080/health'); r.raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
